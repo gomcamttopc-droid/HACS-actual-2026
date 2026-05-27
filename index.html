@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HACS Mantenimiento</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#002b66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HACS Mantenimiento">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="firebase.js"></script>
+<script src="seed_equipos.js"></script>
+<script src="habitaciones.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><img src="logo.png" alt="Logo"><b>HACS Mantenimiento</b><span>Hospital Ángeles Centro Sur</span></div>
+    <button class="nav active" data-page="dashboard">📊 Dashboard</button>
+    <button class="nav" data-page="equipos">⚙️ Equipos</button>
+    <button class="nav" data-page="servicios">🧾 Servicios / OT</button>
+    <button class="nav" data-page="habitaciones">🏨 Habitaciones</button>
+    <button class="nav" data-page="historial">📚 Historial</button>
+    <button class="nav" data-page="qrscan">📷 Escanear QR</button>
+    <button class="nav" data-page="usuarios">👤 Usuarios</button>
+    <button class="nav" data-page="exportar">📤 Exportar Excel</button>
+    <div class="userbox">
+      <b>Administrador</b><br>
+      <small id="adminEmail"></small><br><br>
+      <input id="usuarioActual" placeholder="Nombre de quien registra" style="width:100%" value="Jonathan Gomez">
+    </div>
+    <div class="clock" id="clock"></div>
+  </aside>
+  <main>
+    <div class="topbar"><div><h1>Sistema de Mantenimiento</h1><p>Multiusuario · Firebase · QR · OT · Firmas · Fotos</p></div><div id="syncStatus">Conectando...</div></div>
+
+    <section id="dashboard" class="page active">
+      <div class="grid cards">
+        <div class="card metric"><b id="mEquipos">0</b><span>Equipos</span></div>
+        <div class="card metric"><b id="mProx">0</b><span>Próximos</span></div>
+        <div class="card metric"><b id="mVenc">0</b><span>Vencidos</span></div>
+        <div class="card metric"><b id="mMtto">0</b><span>Mantenimientos</span></div>
+      </div>
+      <div class="grid two" style="margin-top:14px"><div class="card"><h3>Cumplimiento</h3><canvas id="chartEstado"></canvas></div><div class="card"><h3>Alarmas próximas</h3><div id="alarmas"></div></div></div>
+    </section>
+
+    <section id="equipos" class="page"><div class="card"><h2>Equipos</h2><div class="toolbar"><input id="filtroEquipo" placeholder="Buscar equipo, código, área..." style="min-width:260px"><button id="btnAgregarEquipo">Agregar equipo</button><button id="btnSeedEquipos" class="secondary">Cargar equipos iniciales</button></div><div class="tablewrap"><table><thead><tr><th>Código</th><th>Equipo</th><th>Área</th><th>Ubicación</th><th>Último</th><th>Próximo</th><th>Días</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tablaEquipos"></tbody></table></div></div></section>
+
+    <section id="servicios" class="page"><div class="card"><h2>Servicios / OT</h2><div class="toolbar"><button id="btnNuevaOT">Generar OT</button><input id="filtroOT" placeholder="Filtrar OT, equipo, técnico..."></div><div class="tablewrap"><table><thead><tr><th>OT</th><th>Fecha</th><th>Tipo</th><th>Equipo/Habitación</th><th>Responsable</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tablaOT"></tbody></table></div></div></section>
+
+    <section id="habitaciones" class="page"><div class="card"><h2>Habitaciones</h2><div class="toolbar"><input id="filtroHabitacion" placeholder="Buscar habitación o piso"><button id="btnSeedHabitaciones" class="secondary">Cargar habitaciones iniciales</button><button id="btnServicioHabitacion">Servicio a habitación</button></div><div class="tablewrap"><table><thead><tr><th>Habitación</th><th>Área/Piso</th><th>Estatus</th><th>Observaciones</th><th>Acciones</th></tr></thead><tbody id="tablaHabitaciones"></tbody></table></div></div></section>
+
+    <section id="historial" class="page"><div class="card"><h2>Historial de mantenimientos</h2><div class="toolbar"><select id="histEquipo"><option value="">Todos los equipos</option></select><input id="histMes" type="month"><button id="btnLimpiarHist" class="secondary">Limpiar filtros</button></div><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Hora</th><th>Código</th><th>Equipo</th><th>Tipo</th><th>Realizó</th><th>Próximo</th><th>Firma</th><th>Fotos</th><th>Obs.</th></tr></thead><tbody id="tablaHistorial"></tbody></table></div></div></section>
+
+    <section id="qrscan" class="page"><div class="card"><h2>Escanear QR</h2><div class="toolbar"><button id="btnStartScan">Iniciar cámara</button><button id="btnStopScan" class="secondary">Detener</button><input id="manualQR" placeholder="Código manual"><button id="btnBuscarQR">Buscar</button></div><div id="reader" style="max-width:460px"></div><div id="resultadoQR" class="card" style="margin-top:12px"></div></div></section>
+
+    <section id="usuarios" class="page"><div class="card"><h2>Usuarios y permisos</h2><p><b>Administrador principal:</b> <span id="adminEmail2"></span></p><div class="toolbar"><input id="userNombre" placeholder="Nombre"><input id="userCorreo" placeholder="Correo"><select id="userRol"><option>Administrador</option><option>Supervisor</option><option>Técnico</option><option>Consulta</option></select><button id="btnCrearUsuario">Guardar usuario</button></div><div class="tablewrap"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Permisos</th><th>Estado</th></tr></thead><tbody id="tablaUsuarios"></tbody></table></div></div></section>
+
+    <section id="exportar" class="page"><div class="grid three"><div class="card"><h3>Equipos</h3><button id="expEquipos">Exportar equipos.xlsx</button></div><div class="card"><h3>Servicios</h3><button id="expServicios">Exportar servicios.xlsx</button></div><div class="card"><h3>Habitaciones</h3><button id="expHabitaciones">Exportar habitaciones.xlsx</button></div></div><div class="card" style="margin-top:14px"><h3>General</h3><button id="expGeneral">Exportar archivo general</button></div></section>
+  </main>
+</div>
+
+<div class="modal" id="modal"><div class="modalbox"><div id="modalContent"></div><div class="toolbar"><button id="modalClose" class="secondary">Cerrar</button></div></div></div>
+</body>
+</html>

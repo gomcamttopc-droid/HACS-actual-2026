@@ -1,0 +1,9 @@
+{
+  "name": "Hospital Ángeles Centro Sur - Mantenimiento",
+  "short_name": "HACS Mtto",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#002b66",
+  "icons": [{"src":"logo.png","sizes":"192x192","type":"image/png"}]
+}
